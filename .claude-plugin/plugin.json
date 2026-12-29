@@ -1,7 +1,7 @@
 {
   "name": "arbitro",
   "description": "A football referee for Claude Code: a whistle when it needs you, a goal when it finishes, VAR when something breaks.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": { "name": "Cuéllar Design", "url": "https://github.com/cuellardesign" },
   "repository": "https://github.com/cuellardesign/arbitro",
   "license": "MIT",

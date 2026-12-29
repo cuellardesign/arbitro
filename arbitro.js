@@ -7,6 +7,8 @@ const { spawnSync } = require('child_process');
 const SEGUNDOS_PARA_GOL = 20;        // una respuesta de dos segundos no se celebra
 const SEGUNDOS_ENTRE_PITIDOS = 30;   // una pregunta puede avisar dos veces: se pita una
 const PRUEBAS = /\b(test|tests|build|lint|check|typecheck|tsc|jest|vitest|pytest|playwright)\b/;
+// «npm test; echo listo» o «npm test | tail» acaban bien aunque las pruebas fallen: entonces se lee el resultado
+const FALLOS = /\bfail [1-9]|(?<!\d)[1-9]\d* (failed|failing)\b|\berror TS\d+|\bnpm (ERR!|error)|\bFound [1-9]\d* errors?\b|\([1-9]\d* errors?,/;
 
 function decide(aviso, partido, ahora) {
   switch (aviso.hook_event_name) {
@@ -21,6 +23,9 @@ function decide(aviso, partido, ahora) {
       partido.pitido = ahora;
       return 'silbato';
 
+    case 'PostToolUse':
+      if (!FALLOS.test(`${aviso.tool_response?.stdout || ''}\n${aviso.tool_response?.stderr || ''}`)) return null;
+      // falls through
     case 'PostToolUseFailure':       // solo pruebas y compilaciones, y una vez por jugada: un grep vacío no es para tanto
       if (aviso.is_interrupt || partido.revisado || !PRUEBAS.test(aviso.tool_input?.command || '')) return null;
       partido.revisado = true;
@@ -53,10 +58,14 @@ function main() {
   const acta = path.join(process.env.CLAUDE_PLUGIN_DATA || os.tmpdir(), `arbitro-${id}.json`);
   let partido = {};
   try { partido = JSON.parse(fs.readFileSync(acta, 'utf8')); } catch { /* primera jugada: aún no hay acta */ }
+  const antes = JSON.stringify(partido);
 
   const sonido = decide(aviso, partido, Date.now());
-  fs.mkdirSync(path.dirname(acta), { recursive: true });
-  fs.writeFileSync(acta, JSON.stringify(partido));
+  const despues = JSON.stringify(partido);
+  if (despues !== antes) {
+    fs.mkdirSync(path.dirname(acta), { recursive: true });
+    fs.writeFileSync(acta, despues);
+  }
   if (sonido) suena(sonido);
 }
 

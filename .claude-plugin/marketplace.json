@@ -1,0 +1,12 @@
+{
+  "name": "cuellardesign",
+  "description": "Cosas de Cuéllar Design para Claude Code.",
+  "owner": { "name": "Cuéllar Design", "url": "https://github.com/cuellardesign" },
+  "plugins": [
+    {
+      "name": "arbitro",
+      "source": "./",
+      "description": "A football referee for Claude Code: a whistle when it needs you, a goal when it finishes, VAR when something breaks."
+    }
+  ]
+}
